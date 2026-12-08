@@ -116,3 +116,21 @@ Segmentation evaluation:
 ```bash
 python -m src.training.evaluate_segmentation --image-dir data/raw/brisc2025/segmentation_task/test/images --mask-dir data/raw/brisc2025/segmentation_task/test/masks --checkpoint artifacts/segmentation/unet.pt
 ```
+
+
+## BRISC 2025 dataset verification
+
+The supplied archive was checked against its manifest: 15,586 manifest records, zero missing files, zero file-size mismatches and zero SHA-256 mismatches.
+
+| Split | Classification | Segmentation image-mask pairs |
+|---|---:|---:|
+| Train | 5,000 | 3,933 |
+| Test | 1,000 | 860 |
+
+Actual classification counts (train/test): glioma 1,147/254; meningioma 1,329/306; pituitary 1,457/300; no_tumor 1,067/140. The segmentation subset contains only the three tumor classes, not no_tumor. All segmentation image filenames had matching masks. Masks are binarized at intensity 128 to remove faint antialiased edge pixels.
+
+See `reports/brisc2025_dataset_audit.json` for the audit. **Training has not yet been run**, so no accuracy, F1, Dice or IoU claims are made.
+
+## Kaggle GPU training notebook
+
+Open `notebooks/BRISC2025_Training_Kaggle.ipynb`, attach BRISC 2025 via Kaggle **Add Input**, select a GPU accelerator, and run all cells. It trains the classifier and U-Net, evaluates only after training on the official test partitions, and packages checkpoints and metrics into `NEUROSCAN_AI_results.zip`. Internet must be enabled if ImageNet pretrained weights are desired.

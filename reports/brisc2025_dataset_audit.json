@@ -1,0 +1,16 @@
+{
+  "dataset": "BRISC 2025",
+  "integrity": {"manifest_rows": 15586, "missing_files": 0, "file_size_mismatches": 0, "sha256_mismatches": 0},
+  "classification": {
+    "train": {"glioma": 1147, "meningioma": 1329, "pituitary": 1457, "no_tumor": 1067, "total": 5000},
+    "test": {"glioma": 254, "meningioma": 306, "pituitary": 300, "no_tumor": 140, "total": 1000}
+  },
+  "segmentation": {
+    "train": {"images": 3933, "masks": 3933, "matched_pairs": 3933, "unmatched": 0},
+    "test": {"images": 860, "masks": 860, "matched_pairs": 860, "unmatched": 0},
+    "classes_present": ["glioma", "meningioma", "pituitary"],
+    "no_tumor_class_present": false
+  },
+  "image_dimensions": "512x512 in the supplied manifest",
+  "training_status": "Dataset audit only; no model training metrics have been generated yet."
+}
