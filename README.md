@@ -42,7 +42,7 @@ python scripts/audit_dataset.py --data-root data/raw/brisc2025
 
 Train a baseline classifier:
 ```bash
-python -m src.training.train_classifier --data-root data/raw/brisc2025/classification_task --output-dir artifacts/classifier --epochs 10
+python -m src.training.train_classifier --data-root data/raw/brisc2025/classification_task/train --output-dir artifacts/classifier --epochs 10
 ```
 
 Evaluate a saved checkpoint:
