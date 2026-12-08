@@ -1,39 +1,21 @@
-# Data and medical images
 data/raw/
 data/processed/
-*.dcm
-*.nii
-*.nii.gz
-*.npy
-*.npz
-
-# Model artifacts
 artifacts/
 models/*.pt
 models/*.pth
 *.ckpt
 *.onnx
-
-# Python
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
-.mypy_cache/
-.ipynb_checkpoints/
-
-# Secrets and local configuration
 .env
 .env.*
 !.env.example
-
-# Generated reports
 reports/generated/
 *.log
-
-# OS / IDE
 .DS_Store
 Thumbs.db
 .vscode/
