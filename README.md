@@ -91,3 +91,28 @@ ruff check .
 ## License
 
 No license has been selected yet. Until one is added, all rights are reserved by default. Check dataset licensing separately; a code license does not grant rights to redistribute the dataset.
+
+## Download the dataset
+
+The dataset is hosted on Kaggle and requires Kaggle authentication. Configure Kaggle locally, then run:
+
+```bash
+python scripts/download_dataset.py
+python scripts/audit_dataset.py --data-root data/raw/brisc2025
+```
+
+Never commit Kaggle API credentials, MRI files or trained model weights.
+
+## Launch the interactive demo
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+The Streamlit interface loads `artifacts/classifier/best.pt` and provides class scores plus Grad-CAM. These outputs are research visualizations, not medical conclusions.
+
+Segmentation evaluation:
+
+```bash
+python -m src.training.evaluate_segmentation --image-dir data/raw/brisc2025/segmentation_task/test/images --mask-dir data/raw/brisc2025/segmentation_task/test/masks --checkpoint artifacts/segmentation/unet.pt
+```
