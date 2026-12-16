@@ -68,7 +68,7 @@ def load_segmenter(path_string: str, modified_ns: int):
     model = UNet(in_channels=3, out_channels=1)
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
-    preprocess = transforms.Compose([transforms.Resize((size, size)), transforms.ToTensor()])
+    preprocess = transforms.Compose([transforms.Resize((size, size), interpolation=transforms.InterpolationMode.BICUBIC), transforms.ToTensor()])
     return model, preprocess, size
 
 
@@ -140,6 +140,20 @@ uploaded = st.file_uploader(
     "Upload a brain MRI image",
     type=["png", "jpg", "jpeg", "bmp", "tif", "tiff"],
 )
+
+# Keep the saved evaluation snapshot visible even before an image is uploaded.
+classifier_snapshot = load_metrics(CLASSIFIER_METRICS)
+segmentation_snapshot = load_metrics(SEGMENTATION_METRICS)
+st.subheader("BRISC 2025 test-set evaluation snapshot")
+snapshot_cols = st.columns(5)
+if classifier_snapshot:
+    snapshot_cols[0].metric("Classifier accuracy", f"{classifier_snapshot['accuracy'] * 100:.2f}%")
+    snapshot_cols[1].metric("Classifier macro-F1", f"{classifier_snapshot['macro_f1'] * 100:.2f}%")
+if segmentation_snapshot:
+    snapshot_cols[2].metric("Segmentation Dice", f"{segmentation_snapshot['dice'] * 100:.2f}%")
+    snapshot_cols[3].metric("Segmentation IoU", f"{segmentation_snapshot['iou'] * 100:.2f}%")
+    snapshot_cols[4].metric("Segmentation samples", str(segmentation_snapshot["sample_count"]))
+st.caption("Metrics are from the supplied BRISC 2025 test partitions only; they are not evidence of clinical performance.")
 
 if uploaded is None:
     st.info("Upload one MRI image to run the available research models.")
