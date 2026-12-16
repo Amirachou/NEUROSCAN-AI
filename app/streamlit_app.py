@@ -1,65 +1,329 @@
-"""Browser UI for local NEUROSCAN AI classifier inference."""
+"""NEUROSCAN AI interactive research demo: classification, Grad-CAM and U-Net segmentation."""
+from __future__ import annotations
+
+import json
 import os
 from pathlib import Path
+
+import numpy as np
 import streamlit as st
 import torch
 from PIL import Image
 from torchvision import transforms
+
 from src.models.classifier import build_classifier
 from src.models.gradcam import GradCAM
+from src.models.unet import UNet
+
+ROOT = Path(__file__).resolve().parents[1]
+CLASSIFIER_PATH = Path(os.getenv("NEUROSCAN_CLASSIFIER_MODEL", ROOT / "artifacts/classifier/best.pt"))
+SEGMENTATION_PATH = Path(os.getenv("NEUROSCAN_SEGMENTATION_MODEL", ROOT / "artifacts/segmentation/unet.pt"))
+CLASSIFIER_METRICS = ROOT / "reports/classifier/metrics.json"
+SEGMENTATION_METRICS = ROOT / "reports/segmentation/metrics.json"
+MEAN = (0.485, 0.456, 0.406)
+STD = (0.229, 0.224, 0.225)
 
 st.set_page_config(page_title="NEUROSCAN AI", page_icon="🧠", layout="wide")
 st.title("🧠 NEUROSCAN AI")
-st.caption("Brain MRI research demo · Classification + explainability")
-st.warning("Research and education only. This prototype is not a medical device and must not be used for diagnosis, screening, triage, or treatment decisions.")
-MODEL_PATH = Path(os.getenv("NEUROSCAN_MODEL", "artifacts/classifier/best.pt"))
+st.caption("Brain MRI research prototype · Classification · Segmentation · Explainability")
+st.warning(
+    "Research and education only. This prototype is not a medical device and must not be used "
+    "for diagnosis, screening, triage, treatment decisions, or patient management. "
+    "Model scores are not calibrated clinical probabilities."
+)
+
+
+def _load_checkpoint(path: Path):
+    if not path.is_file():
+        return None
+    return torch.load(path, map_location="cpu", weights_only=False)
+
 
 @st.cache_resource
-def load_model(path_string, modified):
-    checkpoint = torch.load(path_string, map_location="cpu", weights_only=False)
-    class_names = checkpoint["classes"]
-    image_size = checkpoint.get("image_size", 224)
-    model = build_classifier(len(class_names), pretrained=False)
+def load_classifier(path_string: str, modified_ns: int):
+    checkpoint = _load_checkpoint(Path(path_string))
+    if checkpoint is None:
+        raise FileNotFoundError(path_string)
+    classes = checkpoint["classes"]
+    size = int(checkpoint.get("image_size", 224))
+    model = build_classifier(num_classes=len(classes), pretrained=False)
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
-    preprocessing = transforms.Compose([transforms.Resize((image_size, image_size)), transforms.ToTensor(), transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225))])
-    return model, class_names, preprocessing
+    preprocess = transforms.Compose(
+        [
+            transforms.Resize((size, size)),
+            transforms.ToTensor(),
+            transforms.Normalize(MEAN, STD),
+        ]
+    )
+    return model, classes, preprocess
 
-if not MODEL_PATH.is_file():
-    st.info(f"No trained checkpoint found at {MODEL_PATH}. Download the dataset, train the classifier, then restart this app.")
-    st.code("python scripts/download_dataset.py\npython scripts/audit_dataset.py --data-root data/raw/brisc2025\npython -m src.training.train_classifier --data-root data/raw/brisc2025/classification_task/train")
-    st.stop()
 
-model, class_names, preprocess = load_model(str(MODEL_PATH), MODEL_PATH.stat().st_mtime_ns)
-uploaded = st.file_uploader("Upload a brain MRI image (PNG/JPG)", type=["png", "jpg", "jpeg"])
-if uploaded:
-    image = Image.open(uploaded).convert("RGB")
-    left, right = st.columns(2)
-    with left:
-        st.image(image, caption="Input image", use_container_width=True)
-    tensor = preprocess(image).unsqueeze(0)
-    with torch.no_grad():
-        logits = model(tensor)
-        probabilities = torch.softmax(logits, dim=1)[0]
-    predicted = int(probabilities.argmax())
-    with right:
-        st.subheader("Model output")
-        st.metric("Predicted dataset class", class_names[predicted])
-        st.bar_chart({name: float(probabilities[i]) for i, name in enumerate(class_names)})
-        st.caption("Scores are model outputs, not calibrated clinical probabilities.")
-    with st.expander("Explainability (Grad-CAM)"):
-        try:
-            cam = GradCAM(model, model.layer4[-1])
-            heatmap, _ = cam(tensor, predicted)
-            cam.close()
-            import numpy as np
-            import matplotlib.pyplot as plt
-            from PIL import Image as PILImage
-            heat = PILImage.fromarray(np.uint8(heatmap * 255)).resize(image.size)
-            overlay = np.asarray(image).astype(np.float32) * 0.55
-            color = plt.get_cmap("jet")(np.asarray(heat).astype(np.float32) / 255.0)[..., :3] * 255
-            blended = np.clip(overlay + color * 0.45, 0, 255).astype(np.uint8)
-            st.image(blended, caption="Grad-CAM attention visualization", use_container_width=True)
-            st.caption("Grad-CAM is a visualization aid, not proof of model reasoning.")
-        except Exception as exc:
-            st.error(f"Could not create Grad-CAM visualization: {exc}")
+@st.cache_resource
+def load_segmenter(path_string: str, modified_ns: int):
+    checkpoint = _load_checkpoint(Path(path_string))
+    if checkpoint is None:
+        raise FileNotFoundError(path_string)
+    size = int(checkpoint.get("image_size", 256))
+    model = UNet(in_channels=3, out_channels=1)
+    model.load_state_dict(checkpoint["model_state_dict"])
+    model.eval()
+    preprocess = transforms.Compose([transforms.Resize((size, size)), transforms.ToTensor()])
+    return model, preprocess, size
+
+
+def load_metrics(path: Path):
+    if not path.is_file():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def make_gradcam(model, tensor, class_index: int):
+    cam = GradCAM(model, model.layer4[-1])
+    try:
+        with torch.enable_grad():
+            heatmap, _ = cam(tensor, class_index)
+        return heatmap
+    finally:
+        cam.close()
+
+
+def colorize_mask(mask: np.ndarray) -> np.ndarray:
+    """Create a red RGB overlay for foreground pixels."""
+    result = np.zeros((*mask.shape, 3), dtype=np.uint8)
+    result[mask] = (255, 55, 70)
+    return result
+
+
+classifier = None
+class_names = []
+classifier_preprocess = None
+segmenter = None
+segmentation_preprocess = None
+load_errors = []
+
+if CLASSIFIER_PATH.is_file():
+    try:
+        classifier, class_names, classifier_preprocess = load_classifier(
+            str(CLASSIFIER_PATH), CLASSIFIER_PATH.stat().st_mtime_ns
+        )
+    except Exception as exc:
+        load_errors.append(f"Classifier could not be loaded: {exc}")
+else:
+    load_errors.append(f"Classifier checkpoint not found: {CLASSIFIER_PATH}")
+
+if SEGMENTATION_PATH.is_file():
+    try:
+        segmenter, segmentation_preprocess, _ = load_segmenter(
+            str(SEGMENTATION_PATH), SEGMENTATION_PATH.stat().st_mtime_ns
+        )
+    except Exception as exc:
+        load_errors.append(f"Segmentation checkpoint could not be loaded: {exc}")
+else:
+    load_errors.append(f"Segmentation checkpoint not found: {SEGMENTATION_PATH}")
+
+with st.sidebar:
+    st.header("Model status")
+    st.write("**Classifier:**", "Loaded" if classifier is not None else "Unavailable")
+    st.write("**U-Net segmenter:**", "Loaded" if segmenter is not None else "Unavailable")
+    st.divider()
+    st.caption("Expected model files")
+    st.code("artifacts/classifier/best.pt\nartifacts/segmentation/unet.pt")
+    if load_errors:
+        for message in load_errors:
+            st.warning(message)
+
+uploaded = st.file_uploader(
+    "Upload a brain MRI image",
+    type=["png", "jpg", "jpeg", "bmp", "tif", "tiff"],
+)
+
+if uploaded is None:
+    st.info("Upload one MRI image to run the available research models.")
+else:
+    try:
+        image = Image.open(uploaded).convert("RGB")
+    except Exception:
+        st.error("The uploaded file could not be read as an image. Please try a PNG or JPEG file.")
+        st.stop()
+
+    st.image(image, caption="Uploaded MRI image", use_container_width=True)
+    tab_analysis, tab_metrics, tab_about = st.tabs(
+        ["Image analysis", "Test-set metrics", "About this prototype"]
+    )
+
+    with tab_analysis:
+        if classifier is not None:
+            st.subheader("1. Image-level classification")
+            class_tensor = classifier_preprocess(image).unsqueeze(0)
+            with torch.inference_mode():
+                logits = classifier(class_tensor)
+                probabilities = torch.softmax(logits, dim=1)[0].cpu().numpy()
+            predicted_index = int(np.argmax(probabilities))
+            c1, c2 = st.columns([1, 1.5])
+            with c1:
+                st.metric(
+                    "Predicted dataset class",
+                    class_names[predicted_index].replace("_", " ").title(),
+                )
+                st.caption("The label is a dataset category, not a diagnosis.")
+            with c2:
+                st.bar_chart(
+                    {
+                        name.replace("_", " "): float(probabilities[i])
+                        for i, name in enumerate(class_names)
+                    }
+                )
+            st.caption("Displayed values are softmax model scores; they are not calibrated probabilities.")
+
+            with st.expander("Grad-CAM visualization", expanded=False):
+                try:
+                    heatmap = make_gradcam(classifier, class_tensor, predicted_index)
+                    import matplotlib.cm as cm
+
+                    heat = Image.fromarray(
+                        np.uint8(np.clip(heatmap, 0, 1) * 255)
+                    ).resize(image.size)
+                    heat_rgb = (
+                        cm.get_cmap("jet")(
+                            np.asarray(heat, dtype=np.float32) / 255.0
+                        )[..., :3]
+                        * 255
+                    ).astype(np.uint8)
+                    original = np.asarray(image, dtype=np.float32)
+                    cam_overlay = np.clip(
+                        original * 0.55 + heat_rgb.astype(np.float32) * 0.45,
+                        0,
+                        255,
+                    ).astype(np.uint8)
+                    st.image(
+                        cam_overlay,
+                        caption="Grad-CAM heatmap overlay",
+                        use_container_width=True,
+                    )
+                    st.caption(
+                        "Grad-CAM highlights image regions associated with this model output. "
+                        "It does not validate the prediction or establish clinical reasoning."
+                    )
+                except Exception as exc:
+                    st.error(f"Grad-CAM could not be generated: {exc}")
+        else:
+            st.warning("Classification is unavailable because its checkpoint could not be loaded.")
+
+        st.divider()
+        if segmenter is not None:
+            st.subheader("2. Tumor-region segmentation")
+            threshold = st.slider(
+                "Segmentation threshold",
+                min_value=0.10,
+                max_value=0.90,
+                value=0.50,
+                step=0.05,
+            )
+            seg_tensor = segmentation_preprocess(image).unsqueeze(0)
+            with torch.inference_mode():
+                mask_probability = torch.sigmoid(segmenter(seg_tensor))[0, 0].cpu().numpy()
+            binary_small = mask_probability >= threshold
+            binary_image = Image.fromarray(
+                binary_small.astype(np.uint8) * 255
+            ).resize(image.size, Image.Resampling.NEAREST)
+            binary_mask = np.asarray(binary_image) > 0
+            alpha = st.slider(
+                "Overlay opacity",
+                min_value=0.10,
+                max_value=0.90,
+                value=0.45,
+                step=0.05,
+            )
+            base = np.asarray(image, dtype=np.float32)
+            red = colorize_mask(binary_mask).astype(np.float32)
+            overlay = base.copy()
+            overlay[binary_mask] = (
+                base[binary_mask] * (1.0 - alpha) + red[binary_mask] * alpha
+            )
+            m1, m2, m3 = st.columns(3)
+            with m1:
+                st.image(image, caption="Original image", use_container_width=True)
+            with m2:
+                st.image(
+                    binary_mask.astype(np.uint8) * 255,
+                    caption="Predicted binary mask",
+                    clamp=True,
+                    use_container_width=True,
+                )
+            with m3:
+                st.image(
+                    np.clip(overlay, 0, 255).astype(np.uint8),
+                    caption="Segmentation overlay",
+                    use_container_width=True,
+                )
+            st.caption(
+                "The mask is a model-generated region proposal. It is not a verified tumor "
+                "boundary or a clinical measurement."
+            )
+        else:
+            st.warning("Segmentation is unavailable because its checkpoint could not be loaded.")
+
+    with tab_metrics:
+        st.subheader("Evaluation on the BRISC 2025 test partitions")
+        classifier_metrics = load_metrics(CLASSIFIER_METRICS)
+        segmentation_metrics = load_metrics(SEGMENTATION_METRICS)
+
+        if classifier_metrics:
+            st.markdown("**Classification · 1,000 test images**")
+            a, b, c = st.columns(3)
+            a.metric("Accuracy", f"{classifier_metrics['accuracy'] * 100:.2f}%")
+            b.metric("Macro-F1", f"{classifier_metrics['macro_f1'] * 100:.2f}%")
+            c.metric(
+                "Balanced accuracy",
+                f"{classifier_metrics['balanced_accuracy'] * 100:.2f}%",
+            )
+            per_class = classifier_metrics.get("per_class", {})
+            if per_class:
+                st.dataframe(
+                    [
+                        {
+                            "Class": name.replace("_", " ").title(),
+                            "Precision": round(values["precision"], 4),
+                            "Recall": round(values["recall"], 4),
+                            "F1-score": round(values["f1-score"], 4),
+                            "Support": int(values["support"]),
+                        }
+                        for name, values in per_class.items()
+                        if isinstance(values, dict) and "precision" in values
+                    ],
+                    hide_index=True,
+                    use_container_width=True,
+                )
+        else:
+            st.info(f"Classification metrics file not found: {CLASSIFIER_METRICS}")
+
+        if segmentation_metrics:
+            st.markdown("**Segmentation · 860 test images**")
+            a, b, c = st.columns(3)
+            a.metric("Dice", f"{segmentation_metrics['dice'] * 100:.2f}%")
+            b.metric("IoU", f"{segmentation_metrics['iou'] * 100:.2f}%")
+            c.metric("Samples", str(segmentation_metrics["sample_count"]))
+        else:
+            st.info(f"Segmentation metrics file not found: {SEGMENTATION_METRICS}")
+
+        st.caption(
+            "These are the supplied test-set evaluation results. They do not establish performance "
+            "on external hospitals, scanners, populations, or clinical workflows."
+        )
+
+    with tab_about:
+        st.subheader("Model and data notes")
+        st.markdown(
+            "- **Classifier:** ResNet18, four BRISC dataset classes, 224×224 input.\n"
+            "- **Segmenter:** U-Net, binary foreground mask, 256×256 input.\n"
+            "- **Explainability:** Grad-CAM on the classifier's final ResNet block.\n"
+            "- **Dataset:** BRISC 2025. The displayed metrics refer to the provided official test partitions."
+        )
+        st.info(
+            "This application is a research and portfolio demonstration only. Do not upload "
+            "identifiable patient information. Do not use its outputs to make medical decisions."
+        )
