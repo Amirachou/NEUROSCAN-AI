@@ -28,48 +28,80 @@ st.set_page_config(page_title="NEUROSCAN AI", page_icon="🧠", layout="wide")
 # Premium Streamlit presentation layer. All inference and model code below is unchanged.
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-:root { --ink:#eaf1ff; --muted:#93a4bf; --panel:#111d32; --line:rgba(148,174,211,.16); --cyan:#63e6e2; --blue:#7798ff; }
-html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
-.stApp { background: radial-gradient(ellipse at 12% 0%, rgba(47,91,157,.24), transparent 38%), radial-gradient(ellipse at 92% 12%, rgba(33,173,174,.12), transparent 32%), #08111f; color:var(--ink); }
-.block-container { max-width:1440px; padding-top:2.1rem; padding-bottom:4rem; }
-[data-testid="stHeader"] { background:rgba(8,17,31,.72); }
-[data-testid="stSidebar"] { background:linear-gradient(180deg,#101d32,#0b1526); border-right:1px solid var(--line); }
-[data-testid="stSidebar"] * { color:#dce8fb; }
-h1,h2,h3 { font-family:'Manrope',sans-serif; letter-spacing:-.035em; color:#f3f7ff; }
-h2 { font-size:1.45rem !important; } h3 { font-size:1.12rem !important; }
-p, label, .stCaption { color:#a9b9d1; }
-.hero-shell { position:relative; overflow:hidden; padding:2.25rem 2.4rem; margin:.2rem 0 1.5rem; border:1px solid rgba(120,160,220,.25); border-radius:26px; background:linear-gradient(118deg,rgba(23,43,73,.97),rgba(12,30,48,.92) 58%,rgba(12,66,76,.78)); box-shadow:0 24px 70px rgba(0,0,0,.25); }
-.hero-shell:after { content:""; position:absolute; width:290px; height:290px; right:-80px; top:-130px; border-radius:50%; border:1px solid rgba(99,230,226,.24); box-shadow:0 0 0 28px rgba(99,230,226,.035),0 0 0 58px rgba(99,230,226,.025); }
-.hero-eyebrow,.section-eyebrow { color:#72e5df; text-transform:uppercase; letter-spacing:.16em; font-size:.72rem; font-weight:700; }
-.hero-title { font:800 clamp(2rem,4vw,3.3rem)/1.08 'Manrope',sans-serif; color:#f5f8ff; margin:.65rem 0 .7rem; letter-spacing:-.055em; }
-.hero-title span { color:#75e7e1; }
-.hero-copy { max-width:700px; color:#b4c5dc; font-size:1.02rem; line-height:1.7; margin:0; }
-.hero-tags { display:flex; flex-wrap:wrap; gap:.55rem; margin-top:1.25rem; }
-.hero-tag { border:1px solid rgba(130,175,220,.25); background:rgba(255,255,255,.055); border-radius:999px; padding:.38rem .72rem; color:#d5e5f8; font-size:.78rem; }
-.section-intro { margin:1.6rem 0 .8rem; }
-div[data-testid="stMetric"] { background:linear-gradient(145deg,rgba(21,39,65,.95),rgba(14,27,46,.95)); border:1px solid var(--line); border-radius:17px; padding:1rem 1.1rem; box-shadow:0 10px 28px rgba(0,0,0,.12); }
-div[data-testid="stMetricLabel"] { color:#9fb2cd; font-size:.78rem; }
-div[data-testid="stMetricValue"] { color:#f2f7ff; font-family:'Manrope',sans-serif; font-weight:800; }
-div[data-testid="stFileUploader"] { background:rgba(17,31,52,.78); border:1px dashed rgba(99,230,226,.48); border-radius:20px; padding:1rem; }
-div[data-testid="stFileUploader"] section { background:transparent; }
-.stButton>button { border-radius:12px; border:1px solid rgba(99,230,226,.45); background:linear-gradient(110deg,#176d78,#3156a5); color:white; font-weight:700; }
-.stTabs [data-baseweb="tab-list"] { gap:.4rem; border-bottom:1px solid var(--line); }
-.stTabs [data-baseweb="tab"] { background:rgba(19,34,56,.72); border-radius:10px 10px 0 0; padding:.7rem 1rem; color:#b9c9df; }
-.stTabs [aria-selected="true"] { color:#76e8e1 !important; border-bottom:2px solid #65e5df; }
-div[data-testid="stExpander"], div[data-testid="stAlert"] { border-radius:14px; border:1px solid var(--line); }
-div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-hr { border-color:var(--line); }
-[data-testid="stImage"] img { border-radius:16px; border:1px solid var(--line); }
-.small-note { color:#8499b7; font-size:.78rem; line-height:1.55; }
-@media(max-width:700px) { .block-container{padding:1rem 1rem 3rem;} .hero-shell{padding:1.5rem;border-radius:19px;} .hero-title{font-size:2.1rem;} }
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#070d1b;--panel:#101a2d;--panel2:#14233b;--text:#f3f6ff;--muted:#9aabc5;--cyan:#5eead4;--blue:#7c9cff;--violet:#a78bfa;--line:rgba(160,184,224,.15)}
+html,body,[class*="css"]{font-family:'DM Sans',sans-serif}
+.stApp{color:var(--text);background:radial-gradient(ellipse at 15% 0%,rgba(42,91,170,.28),transparent 34%),radial-gradient(ellipse at 88% 18%,rgba(34,211,190,.13),transparent 28%),linear-gradient(180deg,#080f20 0%,#091323 52%,#070d1b 100%);background-attachment:fixed}
+.block-container{max-width:1360px;padding:1.1rem 2.4rem 4rem}
+[data-testid="stHeader"]{background:rgba(7,13,27,.72);backdrop-filter:blur(16px)}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#101c31,#091323);border-right:1px solid var(--line)}
+[data-testid="stSidebar"] *{color:#dce7fa}
+h1,h2,h3{font-family:'Manrope',sans-serif;color:var(--text);letter-spacing:-.04em}
+h2{font-size:1.55rem!important}h3{font-size:1.12rem!important}
+p,label,.stCaption{color:#aab9d0}
+#MainMenu,footer{visibility:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:.5rem .1rem 1.2rem;border-bottom:1px solid var(--line);margin-bottom:1.2rem}
+.brand{display:flex;align-items:center;gap:.65rem;font:800 1rem 'Manrope',sans-serif;letter-spacing:.08em;color:#f5f8ff}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#55e4d1,#6489ff);color:#071326;font-size:1.1rem;box-shadow:0 0 24px rgba(94,234,212,.25)}
+.navlinks{display:flex;gap:1.35rem;color:#9eafc9;font-size:.8rem}
+.navlinks span:first-child{color:#70e8d8}
+.live-pill{border:1px solid rgba(94,234,212,.25);background:rgba(94,234,212,.07);border-radius:999px;padding:.4rem .75rem;color:#8af0df;font:500 .72rem 'DM Mono',monospace}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1.3fr .7fr;align-items:center;gap:1rem;min-height:350px;padding:3rem 3.2rem;border:1px solid rgba(139,169,225,.2);border-radius:30px;background:linear-gradient(112deg,rgba(19,36,64,.97),rgba(13,31,51,.94) 58%,rgba(11,63,68,.86));box-shadow:0 28px 90px rgba(0,0,0,.25);margin-bottom:1.5rem}
+.hero:before{content:"";position:absolute;z-index:-1;width:420px;height:420px;right:-100px;top:-210px;border-radius:50%;border:1px solid rgba(94,234,212,.2);box-shadow:0 0 0 35px rgba(94,234,212,.035),0 0 0 75px rgba(94,234,212,.025),0 0 0 115px rgba(94,234,212,.018);animation:orbit 22s linear infinite}
+.hero:after{content:"";position:absolute;z-index:-1;width:260px;height:260px;right:8%;bottom:-190px;border-radius:50%;background:rgba(91,130,255,.22);filter:blur(75px);animation:pulse 7s ease-in-out infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}@keyframes pulse{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:.9;transform:scale(1.14)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scan{0%{transform:translateY(-110px);opacity:0}20%{opacity:.8}80%{opacity:.8}100%{transform:translateY(110px);opacity:0}}
+.hero-copy-wrap{animation:rise .75s ease both}
+.eyebrow,.section-kicker{font:500 .7rem 'DM Mono',monospace;letter-spacing:.17em;text-transform:uppercase;color:#71e8d9}
+.hero h1{font:800 clamp(2.5rem,5vw,4.4rem)/1.02 'Manrope',sans-serif;letter-spacing:-.07em;margin:.8rem 0 1rem}
+.hero h1 span{background:linear-gradient(95deg,#68edda,#91aaff 72%,#c1a5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:650px;color:#b4c3d9;font-size:1.03rem;line-height:1.75;margin:0}
+.hero-chips{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.5rem}
+.hero-chip{font-size:.75rem;color:#d5e4f8;border:1px solid rgba(161,190,230,.2);background:rgba(255,255,255,.055);padding:.48rem .75rem;border-radius:999px}
+.brain-visual{position:relative;justify-self:center;width:230px;height:230px;border:1px solid rgba(94,234,212,.2);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(94,234,212,.11),rgba(89,119,255,.05) 48%,transparent 70%);box-shadow:0 0 70px rgba(65,210,203,.1),inset 0 0 50px rgba(94,234,212,.06);animation:pulse 6s ease-in-out infinite}
+.brain-core{font-size:5.8rem;filter:drop-shadow(0 0 22px rgba(94,234,212,.45));}
+.brain-ring{position:absolute;inset:17px;border:1px dashed rgba(111,227,219,.35);border-radius:50%;animation:orbit 18s linear infinite}
+.brain-ring:after{content:"";position:absolute;top:17px;right:23px;width:9px;height:9px;background:#67ead8;border-radius:50%;box-shadow:0 0 18px #67ead8}
+.scanline{position:absolute;left:18%;right:18%;height:2px;background:linear-gradient(90deg,transparent,#6ff4df,transparent);box-shadow:0 0 15px #6ff4df;animation:scan 3.8s ease-in-out infinite}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin:2.3rem 0 1rem}
+.section-head h2{margin:.3rem 0 0}
+.section-sub{font-size:.84rem;color:#91a4c0;max-width:560px}
+div[data-testid="stMetric"]{background:linear-gradient(145deg,rgba(21,38,64,.96),rgba(13,25,44,.96));border:1px solid var(--line);border-radius:18px;padding:1.05rem 1.15rem;box-shadow:0 12px 35px rgba(0,0,0,.13);transition:transform .25s,border-color .25s}
+div[data-testid="stMetric"]:hover{transform:translateY(-3px);border-color:rgba(94,234,212,.35)}
+div[data-testid="stMetricLabel"]{color:#9fb2ce;font-size:.76rem}div[data-testid="stMetricValue"]{color:#f4f7ff;font:800 1.7rem 'Manrope',sans-serif}
+.upload-panel{padding:1.2rem 1.35rem .4rem;border:1px solid rgba(94,234,212,.2);border-radius:22px;background:linear-gradient(145deg,rgba(17,34,57,.95),rgba(12,25,43,.95));box-shadow:0 18px 50px rgba(0,0,0,.16)}
+div[data-testid="stFileUploader"]{background:rgba(6,15,29,.55);border:1px dashed rgba(94,234,212,.5);border-radius:16px;padding:1rem;transition:border-color .2s,background .2s}
+div[data-testid="stFileUploader"]:hover{border-color:#74f0dc;background:rgba(36,83,92,.16)}
+div[data-testid="stFileUploader"] section{background:transparent}
+.stButton>button{border-radius:12px;border:1px solid rgba(94,234,212,.4);background:linear-gradient(110deg,#147c7a,#3c60b4);color:white;font-weight:700;transition:transform .2s,box-shadow .2s}
+.stButton>button:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(63,196,190,.2);border-color:#7af1df;color:white}
+.stTabs [data-baseweb="tab-list"]{gap:.45rem;border-bottom:1px solid var(--line)}
+.stTabs [data-baseweb="tab"]{background:rgba(19,34,56,.7);border:1px solid transparent;border-radius:12px 12px 0 0;padding:.75rem 1rem;color:#b9c9df}
+.stTabs [aria-selected="true"]{color:#76e8e1!important;border-bottom:2px solid #65e5df}
+div[data-testid="stExpander"],div[data-testid="stAlert"]{border-radius:14px;border:1px solid var(--line);background:rgba(15,29,49,.78)}
+div[data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+hr{border-color:var(--line)}
+[data-testid="stImage"] img{border-radius:17px;border:1px solid var(--line)}
+[data-testid="stCaptionContainer"]{color:#8da1bd}
+.footer{border-top:1px solid var(--line);margin-top:3.5rem;padding:1.3rem 0;color:#7f92ae;font-size:.76rem;display:flex;justify-content:space-between;gap:1rem}
+@media(max-width:850px){.block-container{padding:1rem 1rem 3rem}.hero{grid-template-columns:1fr;padding:2rem;min-height:auto}.brain-visual{display:none}.navlinks{display:none}.hero h1{font-size:2.7rem}.section-head{display:block}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
-<div class="hero-shell">
-  <div class="hero-eyebrow">AI-powered research workspace</div>
-  <div class="hero-title">NEUROSCAN <span>AI</span></div>
-  <p class="hero-copy">Explore brain MRI scans through deep-learning classification, visual explainability and tumor-region segmentation — in one focused research workspace.</p>
-  <div class="hero-tags"><span class="hero-tag">✦ MRI classification</span><span class="hero-tag">◎ Grad-CAM explainability</span><span class="hero-tag">◈ U-Net segmentation</span></div>
+<div class="topbar">
+  <div class="brand"><span class="brand-mark">N</span> NEUROSCAN <span style="color:#65e8d8">/ AI</span></div>
+  <div class="navlinks"><span>WORKSPACE</span><span>MODEL INSIGHTS</span><span>ABOUT</span></div>
+  <div class="live-pill">● RESEARCH MODE</div>
 </div>
+<section class="hero">
+  <div class="hero-copy-wrap">
+    <div class="eyebrow">Intelligent brain imaging · Research workspace</div>
+    <h1>Clarity begins<br/>with <span>better insight.</span></h1>
+    <p>A unified workspace for exploring brain MRI scans with deep-learning classification, visual explainability and region segmentation.</p>
+    <div class="hero-chips"><span class="hero-chip">✦ MRI classification</span><span class="hero-chip">◎ Grad-CAM insights</span><span class="hero-chip">◈ U-Net segmentation</span></div>
+  </div>
+  <div class="brain-visual"><div class="brain-ring"></div><div class="brain-core">🧠</div><div class="scanline"></div></div>
+</section>
 """, unsafe_allow_html=True)
 
 st.warning(
@@ -182,16 +214,18 @@ with st.sidebar:
         for message in load_errors:
             st.warning(message)
 
-st.markdown('<div class="section-intro"><div class="section-eyebrow">Start an analysis</div><h2 style="margin:.25rem 0">Upload your MRI scan</h2><p class="small-note">Supported formats: PNG, JPG, JPEG, BMP, TIFF. The selected image is processed locally by the research models.</p></div>', unsafe_allow_html=True)
+st.markdown('<div class="section-head"><div><div class="section-kicker">01 / Scan workspace</div><h2>Start with an MRI scan</h2></div><div class="section-sub">Upload a brain MRI image to generate a model classification, Grad-CAM visualization and segmentation mask.</div></div><div class="upload-panel"><div style="font:700 1rem Manrope;color:#edf5ff;margin:.2rem 0 .35rem">Drop your scan into the workspace</div><div style="font-size:.8rem;color:#91a5c1;margin-bottom:.8rem">PNG · JPG · JPEG · BMP · TIFF &nbsp; / &nbsp; Image files only</div>', unsafe_allow_html=True)
 uploaded = st.file_uploader(
-    "Choose an image",
+    "Choose MRI image",
     type=["png", "jpg", "jpeg", "bmp", "tif", "tiff"],
+    label_visibility="collapsed",
 )
+st.markdown('</div>', unsafe_allow_html=True)
 
 # Keep the saved evaluation snapshot visible even before an image is uploaded.
 classifier_snapshot = load_metrics(CLASSIFIER_METRICS)
 segmentation_snapshot = load_metrics(SEGMENTATION_METRICS)
-st.markdown('<div class="section-intro"><div class="section-eyebrow">Model evaluation</div><h2 style="margin:.25rem 0">BRISC 2025 · Test-set snapshot</h2></div>', unsafe_allow_html=True)
+st.markdown('<div class="section-head"><div><div class="section-kicker">02 / Performance snapshot</div><h2>Research evaluation</h2></div><div class="section-sub">BRISC 2025 supplied test partitions · Reported metrics are dataset-specific, not clinical performance.</div></div>', unsafe_allow_html=True)
 snapshot_cols = st.columns(5)
 if classifier_snapshot:
     snapshot_cols[0].metric("Classifier accuracy", f"{classifier_snapshot['accuracy'] * 100:.2f}%")
@@ -203,7 +237,7 @@ if segmentation_snapshot:
 st.caption("Metrics are from the supplied BRISC 2025 test partitions only; they are not evidence of clinical performance.")
 
 if uploaded is None:
-    st.info("Upload one MRI image to run the available research models.")
+    st.markdown('<div style="margin:1rem 0 2rem;padding:1rem 1.2rem;border:1px solid rgba(124,156,255,.2);border-radius:14px;background:rgba(27,45,76,.35);color:#aebed5">✧ Your workspace is ready. Upload a scan above to reveal its analysis and visualizations.</div>', unsafe_allow_html=True)
 else:
     try:
         image = Image.open(uploaded).convert("RGB")
@@ -211,6 +245,7 @@ else:
         st.error("The uploaded file could not be read as an image. Please try a PNG or JPEG file.")
         st.stop()
 
+    st.markdown('<div class="section-head"><div><div class="section-kicker">03 / Analysis results</div><h2>Your scan workspace</h2></div><div class="section-sub">Review the model output and visual explanations below.</div></div>', unsafe_allow_html=True)
     st.image(image, caption="Uploaded MRI image", use_container_width=True)
     tab_analysis, tab_metrics, tab_about = st.tabs(
         ["Image analysis", "Test-set metrics", "About this prototype"]
@@ -388,3 +423,5 @@ else:
             "This application is a research and portfolio demonstration only. Do not upload "
             "identifiable patient information. Do not use its outputs to make medical decisions."
         )
+
+st.markdown('<div class="footer"><span>NEUROSCAN AI · BRAIN MRI RESEARCH WORKSPACE</span><span>Built for research and educational exploration · Not for clinical use</span></div>', unsafe_allow_html=True)
