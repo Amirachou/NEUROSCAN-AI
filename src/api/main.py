@@ -1,14 +1,18 @@
-"""FastAPI inference service. Research use only."""
+""""FastAPI inference service. Research use only."""
 import io, os
 from pathlib import Path
 import torch
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 from torchvision import transforms
 from src.models.classifier import build_classifier
 
 app=FastAPI(title="NEUROSCAN AI API",version="0.1.0",
     description="Research prototype only; not for clinical diagnosis.")
+_origins=os.getenv("NEUROSCAN_CORS_ORIGINS", "*")
+app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in _origins.split(",") if x.strip()],
+    allow_credentials=False, allow_methods=["GET", "POST", "OPTIONS"], allow_headers=["*"])
 MODEL_PATH=Path(os.getenv("NEUROSCAN_MODEL","artifacts/classifier/best.pt"))
 model=classes=preprocess=None
 
