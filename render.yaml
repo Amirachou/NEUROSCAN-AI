@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: neuroscan-ai-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: NEUROSCAN_CORS_ORIGINS
+        value: "*"
+      - key: NEUROSCAN_CLASSIFIER_MODEL
+        value: /var/data/neuroscan/best.pt
+      - key: NEUROSCAN_SEGMENTATION_MODEL
+        value: /var/data/neuroscan/unet.pt
+    disk:
+      name: neuroscan-models
+      mountPath: /var/data/neuroscan
+      sizeGB: 1
