@@ -40,7 +40,7 @@ function BrainScene() {
   </Canvas>
 }
 
-type Prediction = { predicted_class: string; scores: Record<string, number>; notice?: string }
+type Prediction = { predicted_class: string | null; scores: Record<string, number>; notice?: string; gradcam?: string | null; segmentation_mask?: string | null; segmentation_overlay?: string | null; available?: { classification: boolean; gradcam: boolean; segmentation: boolean } }
 const pretty = (s: string) => s.replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase())
 
 function App() {
@@ -51,12 +51,15 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [threshold, setThreshold] = useState(50)
+  const [opacity, setOpacity] = useState(45)
+  const [visualMode, setVisualMode] = useState<'gradcam'|'mask'|'overlay'>('gradcam')
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     let alive = true
     if (!API) { setApiState('offline'); return }
-    fetch(API + '/health').then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (alive) setApiState(d.model_loaded ? 'online' : 'offline') }).catch(() => { if (alive) setApiState('offline') })
+    fetch(API + '/health').then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (alive) setApiState(d.classifier_loaded || d.segmentation_loaded || d.model_loaded ? 'online' : 'offline') }).catch(() => { if (alive) setApiState('offline') })
     return () => { alive = false }
   }, [])
 
@@ -73,7 +76,7 @@ function App() {
     setBusy(true); setError(''); setResult(null)
     try {
       const body = new FormData(); body.append('file', file)
-      const response = await fetch(API + '/predict', { method: 'POST', body })
+      const response = await fetch(API + '/predict?threshold=' + (threshold / 100) + '&opacity=' + (opacity / 100), { method: 'POST', body })
       const data = await response.json()
       if (!response.ok) throw new Error(data.detail || 'Analysis request failed.')
       setResult(data)
@@ -124,7 +127,19 @@ function App() {
             {error && <div className="error-note"><CircleHelp size={15}/>{error}</div>}
           </div>
           <div className="results-panel"><div className="panel-label"><span>02 — MODEL OUTPUT</span><span>CLASSIFICATION</span></div>
-            <AnimatePresence mode="wait">{result ? <motion.div key="result" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0}} className="result-content"><div className="result-kicker"><Check size={14}/> INFERENCE COMPLETE</div><div className="result-class">{pretty(result.predicted_class)}</div><p className="result-disclaimer">Top predicted dataset category</p><div className="score-list">{sorted.map(([name,value])=><div className="score-row" key={name}><div><span>{pretty(name)}</span><b>{(value*100).toFixed(1)}%</b></div><div className="score-track"><motion.div initial={{width:0}} animate={{width:(value*100)+'%'}} transition={{duration:.8}}/></div></div>)}</div><div className="notice-inline">{result.notice || 'Research output only. Not a diagnosis.'}</div></motion.div> : <div className="empty-result"><div className="empty-rings"><Activity size={25}/></div><b>Awaiting image input</b><p>Your classification output and dataset scores will appear here once an image is submitted to the live inference API.</p><div className="empty-meta"><span>MODEL</span><b>RESNET18</b><span>CLASSES</span><b>04</b></div></div>}</AnimatePresence>
+            <AnimatePresence mode="wait">{result ? <motion.div key="result" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0}} className="result-content"><div className="result-kicker"><Check size={14}/> INFERENCE COMPLETE</div><div className="result-class">{pretty(result.predicted_class)}</div><p className="result-disclaimer">Top predicted dataset category</p><div className="score-list">{sorted.map(([name,value])=><div className="score-row" key={name}><div><span>{pretty(name)}</span><b>{(value*100).toFixed(1)}%</b></div><div className="score-track"><motion.div initial={{width:0}} animate={{width:(value*100)+'%'}} transition={{duration:.8}}/></div></div>)}</div><div className="notice-inline">{result.notice || 'Research output only. Not a diagnosis.'}</div>
+              {(result.gradcam || result.segmentation_mask || result.segmentation_overlay) && <div className="visual-output">
+                <div className="visual-output-head"><span>MODEL VISUALISATIONS</span><span>EXPLORATORY</span></div>
+                <div className="visual-tabs">
+                  {result.gradcam && <button className={visualMode==='gradcam'?'active':''} onClick={()=>setVisualMode('gradcam')}>Grad-CAM</button>}
+                  {result.segmentation_mask && <button className={visualMode==='mask'?'active':''} onClick={()=>setVisualMode('mask')}>Mask</button>}
+                  {result.segmentation_overlay && <button className={visualMode==='overlay'?'active':''} onClick={()=>setVisualMode('overlay')}>Overlay</button>}
+                </div>
+                <div className="visual-image">{(visualMode==='gradcam'?result.gradcam:visualMode==='mask'?result.segmentation_mask:result.segmentation_overlay) && <img src={(visualMode==='gradcam'?result.gradcam:visualMode==='mask'?result.segmentation_mask:result.segmentation_overlay) || ''} alt={visualMode==='gradcam'?'Grad-CAM explanatory heatmap':visualMode==='mask'?'Predicted segmentation mask':'Segmentation overlay'} />}</div>
+                {result.segmentation_overlay && <div className="visual-controls"><label>Threshold <b>{threshold}%</b><input type="range" min="10" max="90" step="5" value={threshold} onChange={e=>setThreshold(Number(e.target.value))}/></label><label>Mask opacity <b>{opacity}%</b><input type="range" min="10" max="90" step="5" value={opacity} onChange={e=>setOpacity(Number(e.target.value))}/></label><button onClick={analyse} disabled={busy}>Update mask</button></div>}
+              </div>}
+              {result.available && <div className="availability-row"><span>Grad-CAM {result.available.gradcam?'available':'unavailable'}</span><span>U-Net {result.available.segmentation?'available':'unavailable'}</span></div>}
+            </motion.div> : <div className="empty-result"><div className="empty-rings"><Activity size={25}/></div><b>Awaiting image input</b><p>Your classification output and dataset scores will appear here once an image is submitted to the live inference API.</p><div className="empty-meta"><span>MODEL</span><b>RESNET18</b><span>CLASSES</span><b>04</b></div></div>}</AnimatePresence>
           </div></div>
           <div className="workbench-bottom"><span><Fingerprint size={14}/> RESEARCH PROTOTYPE</span><span>NO CLINICAL DECISION SUPPORT</span></div>
         </div>
