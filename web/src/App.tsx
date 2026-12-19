@@ -51,6 +51,7 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [dragActive, setDragActive] = useState(false)
   const [threshold, setThreshold] = useState(50)
   const [opacity, setOpacity] = useState(45)
   const [visualMode, setVisualMode] = useState<'gradcam'|'mask'|'overlay'>('gradcam')
@@ -122,7 +123,7 @@ function App() {
         <div className="workbench"><div className="workbench-top"><div className="workbench-title"><span className="mini-brain"><Brain size={17}/></span><div><b>Image analysis</b><small>NEUROSCAN / SESSION 001</small></div></div><div className="workbench-status"><span className={'status-dot '+(apiState==='online'?'is-live':'')}/>{apiState==='online'?'MODEL CONNECTED':'API NOT CONNECTED'}</div></div>
           <div className="workbench-body"><div className="upload-panel"><div className="panel-label"><span>01 — SOURCE IMAGE</span><span>PNG / JPG / WEBP</span></div>
             <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e=>choose(e.target.files?.[0])}/>
-            {preview ? <div className="image-preview"><img src={preview} alt="MRI upload preview"/><button className="remove-image" onClick={()=>{setFile(null);setResult(null);if(inputRef.current)inputRef.current.value=''}} aria-label="Remove image"><X size={16}/></button><div className="preview-caption"><FileImage size={14}/>{file?.name}</div></div> : <button className="dropzone" onClick={()=>inputRef.current?.click()}><span className="upload-symbol"><UploadCloud size={25}/></span><b>Drop your MRI image here</b><span>or click to browse your files</span><small>Maximum file size · 10 MB</small></button>}
+            {preview ? <div className="image-preview"><img src={preview} alt="MRI upload preview"/><button className="remove-image" onClick={()=>{setFile(null);setResult(null);if(inputRef.current)inputRef.current.value=''}} aria-label="Remove image"><X size={16}/></button><div className="preview-caption"><FileImage size={14}/>{file?.name}</div></div> : <button className={dragActive ? "dropzone is-dragging" : "dropzone"} onClick={()=>inputRef.current?.click()} onDragOver={e=>{e.preventDefault();setDragActive(true)}} onDragLeave={()=>setDragActive(false)} onDrop={e=>{e.preventDefault();setDragActive(false);choose(e.dataTransfer.files?.[0])}}><span className="upload-symbol"><UploadCloud size={25}/></span><b>{dragActive ? "Release to add your MRI image" : "Drop your MRI image here"}</b><span>or click to browse your files</span><small>Maximum file size · 10 MB</small></button>}
             <div className="upload-actions"><button className="button-primary analyse-button" disabled={!file||busy} onClick={analyse}>{busy?'Analysing image…':'Run classification'} <ChevronRight size={17}/></button><span className="secure-note"><ShieldCheck size={14}/> Processed via configured API</span></div>
             {error && <div className="error-note"><CircleHelp size={15}/>{error}</div>}
           </div>
