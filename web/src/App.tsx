@@ -88,7 +88,7 @@ function App() {
   return <div className="site-shell">
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
     <header className="topbar">
-      <a className="brand" href="#top"><span className="brand-mark"><Brain size={20}/></span><span>NEUROSCAN<span className="brand-ai"> AI</span><small>RESEARCH STUDIO</small></span></a>
+      <a className="brand" href="#top"><span className="brand-mark"><Brain size={20}/></span><span>NEUROSCAN<span className="brand-ai"> AI</span><small>AI IMAGING PLATFORM</small></span></a>
       <nav className={mobileOpen ? 'nav-links nav-open' : 'nav-links'}><a href="#platform" onClick={()=>setMobileOpen(false)}>Platform</a><a href="#technology" onClick={()=>setMobileOpen(false)}>Technology</a><a href="#research" onClick={()=>setMobileOpen(false)}>Research</a><a className="nav-cta" href="#workspace" onClick={()=>setMobileOpen(false)}>Explore workspace <ArrowUpRight size={15}/></a></nav>
       <button className="menu-toggle" onClick={()=>setMobileOpen(!mobileOpen)} aria-label="Toggle menu">{mobileOpen?<X/>:<Menu/>}</button>
     </header>
@@ -100,7 +100,7 @@ function App() {
           <motion.h1 initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:.12}}>See beyond<br/>the <em>scan.</em></motion.h1>
           <motion.p className="hero-lede" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:.25}}>Exploring brain MRI through the lens of artificial intelligence. A research environment for image classification, segmentation and visual explainability.</motion.p>
           <motion.div className="hero-actions" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.55}}><a className="button-primary" href="#workspace">Enter the workspace <ArrowUpRight size={17}/></a><a className="text-link" href="#technology">Discover the science <ArrowDown size={15}/></a></motion.div>
-          <div className="hero-foot"><span><span className={'status-dot '+(apiState==='online'?'is-live':'')}/>{apiState==='checking'?'Checking inference service':apiState==='online'?'Inference service connected':'Research interface preview'}</span><span className="mono">BRISC 2025 · RESNET18 / U-NET</span></div>
+          <div className="hero-foot"><span><span className={'status-dot '+(apiState==='online'?'is-live':'')}/>{apiState==='checking'?'Checking inference service':apiState==='online'?'Inference service connected':'Inference service unavailable'}</span><span className="mono">BRISC 2025 · RESNET18 / U-NET</span></div>
         </div>
         <motion.div className="hero-art" initial={{opacity:0,scale:.94}} animate={{opacity:1,scale:1}} transition={{duration:1.2,delay:.1}}>
           <div className="art-orbit orbit-a"/><div className="art-orbit orbit-b"/><div className="art-cross cross-a"/><div className="art-cross cross-b"/>
@@ -114,11 +114,11 @@ function App() {
 
       <section className="ticker"><div className="ticker-track"><span>COMPUTER VISION</span><b>✳</b><span>NEURAL NETWORKS</span><b>✳</b><span>MEDICAL IMAGING</span><b>✳</b><span>EXPLAINABLE AI</span><b>✳</b><span>COMPUTER VISION</span><b>✳</b><span>NEURAL NETWORKS</span><b>✳</b><span>MEDICAL IMAGING</span><b>✳</b><span>EXPLAINABLE AI</span><b>✳</b></div></section>
 
-      <section className="intro section-wrap" id="platform"><div className="section-kicker">01 / THE PLATFORM</div><div className="intro-grid"><h2>Where imaging<br/>meets <em>intelligence.</em></h2><div className="intro-text"><p>NEUROSCAN AI brings together deep learning models and an intuitive visual workspace to explore patterns in brain MRI data.</p><p className="muted">Built as an independent research prototype using the BRISC 2025 dataset — designed to make model behaviour more visible, understandable and accessible.</p></div></div>
+      <section className="intro section-wrap" id="platform"><div className="section-kicker">01 / THE PLATFORM</div><div className="intro-grid"><h2>Where imaging<br/>meets <em>intelligence.</em></h2><div className="intro-text"><p>NEUROSCAN AI brings together deep learning models and an intuitive visual workspace to explore patterns in brain MRI data.</p><p className="muted">Built around the BRISC 2025 dataset, combining trained vision models with an interactive workspace for transparent image exploration and model evaluation.</p></div></div>
         <div className="feature-grid"><article className="feature-card"><div className="feature-icon"><Layers3/></div><span className="feature-no">01</span><h3>Image classification</h3><p>Explore four dataset categories with a ResNet18-based image classifier.</p><div className="feature-foot">RESNET18 <ArrowUpRight size={15}/></div></article><article className="feature-card"><div className="feature-icon"><ScanLine/></div><span className="feature-no">02</span><h3>Region segmentation</h3><p>Inspect model-generated foreground masks with a U-Net architecture.</p><div className="feature-foot">U-NET <ArrowUpRight size={15}/></div></article><article className="feature-card"><div className="feature-icon"><SparkleIcon/></div><span className="feature-no">03</span><h3>Visual explainability</h3><p>Use Grad-CAM to explore image regions associated with model outputs.</p><div className="feature-foot">GRAD-CAM <ArrowUpRight size={15}/></div></article></div>
       </section>
 
-      <section className="workspace-section" id="workspace"><div className="section-wrap"><div className="workspace-heading"><div><div className="section-kicker">02 / INTERACTIVE WORKSPACE</div><h2>Bring an image.<br/><em>Explore its patterns.</em></h2></div><div className="workspace-note"><span className="live-indicator"/><span>LIVE RESEARCH INTERFACE</span><p>Upload a supported MRI image to request a classification from the connected model API.</p></div></div>
+      <section className="workspace-section" id="workspace"><div className="section-wrap"><div className="workspace-heading"><div><div className="section-kicker">02 / INTERACTIVE WORKSPACE</div><h2>Bring an image.<br/><em>Explore its patterns.</em></h2></div><div className="workspace-note"><span className="live-indicator"/><span>MODEL WORKSPACE</span><p>Upload a supported MRI image to request a classification from the connected model API.</p></div></div>
         <div className="workbench"><div className="workbench-top"><div className="workbench-title"><span className="mini-brain"><Brain size={17}/></span><div><b>Image analysis</b><small>NEUROSCAN / SESSION 001</small></div></div><div className="workbench-status"><span className={'status-dot '+(apiState==='online'?'is-live':'')}/>{apiState==='online'?'MODEL CONNECTED':'API NOT CONNECTED'}</div></div>
           <div className="workbench-body"><div className="upload-panel"><div className="panel-label"><span>01 — SOURCE IMAGE</span><span>PNG / JPG / WEBP</span></div>
             <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e=>choose(e.target.files?.[0])}/>
@@ -141,7 +141,7 @@ function App() {
               {result.available && <div className="availability-row"><span>Grad-CAM {result.available.gradcam?'available':'unavailable'}</span><span>U-Net {result.available.segmentation?'available':'unavailable'}</span></div>}
             </motion.div> : <div className="empty-result"><div className="empty-rings"><Activity size={25}/></div><b>Awaiting image input</b><p>Your classification output and dataset scores will appear here once an image is submitted to the live inference API.</p><div className="empty-meta"><span>MODEL</span><b>RESNET18</b><span>CLASSES</span><b>04</b></div></div>}</AnimatePresence>
           </div></div>
-          <div className="workbench-bottom"><span><Fingerprint size={14}/> RESEARCH PROTOTYPE</span><span>NO CLINICAL DECISION SUPPORT</span></div>
+          <div className="workbench-bottom"><span><Fingerprint size={14}/> MODEL EXPLORATION</span><span>NO CLINICAL DECISION SUPPORT</span></div>
         </div>
       </div></section>
 
@@ -151,7 +151,7 @@ function App() {
 
       <section className="closing section-wrap"><div className="closing-mark"><Brain size={26}/></div><div className="section-kicker">A RESEARCH PROJECT BY AMIRA CHOUBANI</div><h2>Curiosity is the<br/><em>beginning of insight.</em></h2><a href="https://github.com/Amirachou/NEUROSCAN-AI" target="_blank" rel="noreferrer" className="button-outline">View source on GitHub <ArrowUpRight size={16}/></a></section>
     </main>
-    <footer><a className="brand footer-brand" href="#top"><span className="brand-mark"><Brain size={17}/></span><span>NEUROSCAN<span className="brand-ai"> AI</span><small>RESEARCH STUDIO</small></span></a><p>Independent research prototype · Not intended for clinical use.</p><span className="mono">© 2026 NEUROSCAN AI</span></footer>
+    <footer><a className="brand footer-brand" href="#top"><span className="brand-mark"><Brain size={17}/></span><span>NEUROSCAN<span className="brand-ai"> AI</span><small>AI IMAGING PLATFORM</small></span></a><p>Independent AI research platform · Not intended for clinical use.</p><span className="mono">© 2026 NEUROSCAN AI</span></footer>
     <div className="medical-disclaimer"><FlaskConical size={15}/><span><b>Research & education only.</b> Not a medical device. Do not use for diagnosis, screening, triage or treatment decisions. Model scores are not calibrated clinical probabilities. Do not upload identifiable patient information.</span></div>
   </div>
 }
