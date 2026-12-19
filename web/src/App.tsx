@@ -79,7 +79,7 @@ function App() {
       const response = await fetch(API + '/predict?threshold=' + (threshold / 100) + '&opacity=' + (opacity / 100), { method: 'POST', body })
       const data = await response.json()
       if (!response.ok) throw new Error(data.detail || 'Analysis request failed.')
-      setResult(data)
+      setResult(data); setVisualMode(data.gradcam ? 'gradcam' : data.segmentation_mask ? 'mask' : 'overlay')
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to reach the inference service.') }
     finally { setBusy(false) }
   }
