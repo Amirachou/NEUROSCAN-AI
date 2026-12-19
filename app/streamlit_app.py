@@ -24,8 +24,54 @@ MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
 
 st.set_page_config(page_title="NEUROSCAN AI", page_icon="🧠", layout="wide")
-st.title("🧠 NEUROSCAN AI")
-st.caption("Brain MRI research prototype · Classification · Segmentation · Explainability")
+
+# Premium Streamlit presentation layer. All inference and model code below is unchanged.
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root { --ink:#eaf1ff; --muted:#93a4bf; --panel:#111d32; --line:rgba(148,174,211,.16); --cyan:#63e6e2; --blue:#7798ff; }
+html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
+.stApp { background: radial-gradient(ellipse at 12% 0%, rgba(47,91,157,.24), transparent 38%), radial-gradient(ellipse at 92% 12%, rgba(33,173,174,.12), transparent 32%), #08111f; color:var(--ink); }
+.block-container { max-width:1440px; padding-top:2.1rem; padding-bottom:4rem; }
+[data-testid="stHeader"] { background:rgba(8,17,31,.72); }
+[data-testid="stSidebar"] { background:linear-gradient(180deg,#101d32,#0b1526); border-right:1px solid var(--line); }
+[data-testid="stSidebar"] * { color:#dce8fb; }
+h1,h2,h3 { font-family:'Manrope',sans-serif; letter-spacing:-.035em; color:#f3f7ff; }
+h2 { font-size:1.45rem !important; } h3 { font-size:1.12rem !important; }
+p, label, .stCaption { color:#a9b9d1; }
+.hero-shell { position:relative; overflow:hidden; padding:2.25rem 2.4rem; margin:.2rem 0 1.5rem; border:1px solid rgba(120,160,220,.25); border-radius:26px; background:linear-gradient(118deg,rgba(23,43,73,.97),rgba(12,30,48,.92) 58%,rgba(12,66,76,.78)); box-shadow:0 24px 70px rgba(0,0,0,.25); }
+.hero-shell:after { content:""; position:absolute; width:290px; height:290px; right:-80px; top:-130px; border-radius:50%; border:1px solid rgba(99,230,226,.24); box-shadow:0 0 0 28px rgba(99,230,226,.035),0 0 0 58px rgba(99,230,226,.025); }
+.hero-eyebrow,.section-eyebrow { color:#72e5df; text-transform:uppercase; letter-spacing:.16em; font-size:.72rem; font-weight:700; }
+.hero-title { font:800 clamp(2rem,4vw,3.3rem)/1.08 'Manrope',sans-serif; color:#f5f8ff; margin:.65rem 0 .7rem; letter-spacing:-.055em; }
+.hero-title span { color:#75e7e1; }
+.hero-copy { max-width:700px; color:#b4c5dc; font-size:1.02rem; line-height:1.7; margin:0; }
+.hero-tags { display:flex; flex-wrap:wrap; gap:.55rem; margin-top:1.25rem; }
+.hero-tag { border:1px solid rgba(130,175,220,.25); background:rgba(255,255,255,.055); border-radius:999px; padding:.38rem .72rem; color:#d5e5f8; font-size:.78rem; }
+.section-intro { margin:1.6rem 0 .8rem; }
+div[data-testid="stMetric"] { background:linear-gradient(145deg,rgba(21,39,65,.95),rgba(14,27,46,.95)); border:1px solid var(--line); border-radius:17px; padding:1rem 1.1rem; box-shadow:0 10px 28px rgba(0,0,0,.12); }
+div[data-testid="stMetricLabel"] { color:#9fb2cd; font-size:.78rem; }
+div[data-testid="stMetricValue"] { color:#f2f7ff; font-family:'Manrope',sans-serif; font-weight:800; }
+div[data-testid="stFileUploader"] { background:rgba(17,31,52,.78); border:1px dashed rgba(99,230,226,.48); border-radius:20px; padding:1rem; }
+div[data-testid="stFileUploader"] section { background:transparent; }
+.stButton>button { border-radius:12px; border:1px solid rgba(99,230,226,.45); background:linear-gradient(110deg,#176d78,#3156a5); color:white; font-weight:700; }
+.stTabs [data-baseweb="tab-list"] { gap:.4rem; border-bottom:1px solid var(--line); }
+.stTabs [data-baseweb="tab"] { background:rgba(19,34,56,.72); border-radius:10px 10px 0 0; padding:.7rem 1rem; color:#b9c9df; }
+.stTabs [aria-selected="true"] { color:#76e8e1 !important; border-bottom:2px solid #65e5df; }
+div[data-testid="stExpander"], div[data-testid="stAlert"] { border-radius:14px; border:1px solid var(--line); }
+div[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+hr { border-color:var(--line); }
+[data-testid="stImage"] img { border-radius:16px; border:1px solid var(--line); }
+.small-note { color:#8499b7; font-size:.78rem; line-height:1.55; }
+@media(max-width:700px) { .block-container{padding:1rem 1rem 3rem;} .hero-shell{padding:1.5rem;border-radius:19px;} .hero-title{font-size:2.1rem;} }
+</style>
+<div class="hero-shell">
+  <div class="hero-eyebrow">AI-powered research workspace</div>
+  <div class="hero-title">NEUROSCAN <span>AI</span></div>
+  <p class="hero-copy">Explore brain MRI scans through deep-learning classification, visual explainability and tumor-region segmentation — in one focused research workspace.</p>
+  <div class="hero-tags"><span class="hero-tag">✦ MRI classification</span><span class="hero-tag">◎ Grad-CAM explainability</span><span class="hero-tag">◈ U-Net segmentation</span></div>
+</div>
+""", unsafe_allow_html=True)
+
 st.warning(
     "Research and education only. This prototype is not a medical device and must not be used "
     "for diagnosis, screening, triage, treatment decisions, or patient management. "
@@ -126,7 +172,7 @@ else:
     load_errors.append(f"Segmentation checkpoint not found: {SEGMENTATION_PATH}")
 
 with st.sidebar:
-    st.header("Model status")
+    st.markdown('<div class="section-eyebrow">System overview</div><h3 style="margin-top:.25rem">Model status</h3>', unsafe_allow_html=True)
     st.write("**Classifier:**", "Loaded" if classifier is not None else "Unavailable")
     st.write("**U-Net segmenter:**", "Loaded" if segmenter is not None else "Unavailable")
     st.divider()
@@ -136,15 +182,16 @@ with st.sidebar:
         for message in load_errors:
             st.warning(message)
 
+st.markdown('<div class="section-intro"><div class="section-eyebrow">Start an analysis</div><h2 style="margin:.25rem 0">Upload your MRI scan</h2><p class="small-note">Supported formats: PNG, JPG, JPEG, BMP, TIFF. The selected image is processed locally by the research models.</p></div>', unsafe_allow_html=True)
 uploaded = st.file_uploader(
-    "Upload a brain MRI image",
+    "Choose an image",
     type=["png", "jpg", "jpeg", "bmp", "tif", "tiff"],
 )
 
 # Keep the saved evaluation snapshot visible even before an image is uploaded.
 classifier_snapshot = load_metrics(CLASSIFIER_METRICS)
 segmentation_snapshot = load_metrics(SEGMENTATION_METRICS)
-st.subheader("BRISC 2025 test-set evaluation snapshot")
+st.markdown('<div class="section-intro"><div class="section-eyebrow">Model evaluation</div><h2 style="margin:.25rem 0">BRISC 2025 · Test-set snapshot</h2></div>', unsafe_allow_html=True)
 snapshot_cols = st.columns(5)
 if classifier_snapshot:
     snapshot_cols[0].metric("Classifier accuracy", f"{classifier_snapshot['accuracy'] * 100:.2f}%")
