@@ -1,4 +1,4 @@
-""""FastAPI inference service. Research use only."""
+"""FastAPI inference service. Research use only."""
 import io, os
 from pathlib import Path
 import torch
